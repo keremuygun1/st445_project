@@ -162,7 +162,37 @@ For the cleaning, we have
     + "NET_INTERCONNECTOR" = Sum of all columns ending with"_FLOW". Positive values mean GB is importing overall.
     + "RESIDUAL_DEMAND" = "ND" - "EMBEDDED_WIND_GENERATION" - "EMBEDDED_SOLAR_GENERATION" to find the missing demand when Wind and Solar power is provided.
 
+## 2. Energy Price data
 
+Data was downloaded as a csv file form LCCC's IMRP dataset. We acknowledge the help of LCCC in the completion of this project and would like to remark that our projet fits the UK Open Government Liscence v3.0 regulations in fair use.
 
+**Attribution:**
+> Contains public sector information licensed under the Open Government Licence v3.0.
+> Source: Low Carbon Contracts Company, IMRP actuals (accessed 30 November 2026).
 
- 
+**Disclaimer:** LCCC provides the data without warranty as to accuracy, completeness or
+currency; use of the LCCC Data Portal is subject to its Terms of Use
+(https://www.lowcarboncontracts.uk/terms-of-use).
+
+The data contains the following variables:
+
+### Time Variables
+
+| Variable | Description | Decision | Reason |
+|---|---|---|---|
+| `IMRP_Date` renamed `datetime` | Date of the settlement day (YYYY-MM-DD) | **Keep** | Combined with the settlement period to build the timestamp index used to join all other datasets (prices, gas, generation mix). |
+| `Settlement_Period` renamed `hour_period` | Hourly period of the day (1 = 00:00–01:00, up to 24) | **Keep** | Needed for the timestamp; matches Elexon's price data convention. Clock-change days must be handled separately. |
+
+### Price variable
+
+| `IMRP_Amount` renamed `price_gbp_mwh` | National Price: The price per megawatts of energy supplied horuly, GBP/MWh | **Keep** | Main variable needed. The variable to be forecasted .|
+
+ **Processing notes:**
+* Date column truncated to `YYYY-MM-DD`, localised to Europe/London and converted to UTC;
+  hour start = settlement date + (period − 1) × 60 minutes.
+* Validated: 35,064 hours, no duplicates or missing values, 1-hour continuity,
+  23/25-hour days on the eight clock-change dates.
+* Negative prices (min −£51.52/MWh) and extreme prices (max £1,860.85/MWh) are genuine
+  market outcomes and were retained. (Energy crisis and more)
+* Hourly prices are mapped to half-hourly demand at join time: both half-hours in an hour
+  receive that hour's price (no interpolation).
