@@ -101,7 +101,7 @@ All interconnector flows: positive = import into GB, negative = export. Zeros be
 | `GEN_WIND` | MW | Transmission-connected wind (large onshore and offshore farms). Excludes embedded wind. | Driver |
 | `GEN_NUCLEAR` | MW | Nuclear output. Inflexible baseload. | Driver |
 | `GEN_GAS` | MW | Gas-fired generation. | Context* |
-| `GEN_COAL` | MW | Coal-fired generation (near zero; GB's last coal plant closed in 2024). | Context |
+| `GEN_COAL` | MW | Coal-fired generation. GB's last coal plant, Ratcliffe-on-Soar, closed on 30 September 2024. After that, the column is 0 except for 4 isolated half-hours (mean 111 MW, max 198 MW), each a single half-hour at about 10:00 UTC on a Wednesday (20 Nov 2024, 29 Jan 2025, 28 May 2025, 3 Dec 2025). These look like a reporting artefact and were left unchanged. | Context |
 | `GEN_BIOMASS` | MW | Biomass generation. | Context |
 | `GEN_HYDRO` | MW | Hydro generation. | Context |
 | `GEN_IMPORTS` | MW | Imports only (no exports). Overlaps with `NET_INTERCONNECTOR`, so use one, not both. | Context |
