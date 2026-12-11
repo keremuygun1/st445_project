@@ -1,5 +1,6 @@
 pandas
 numpy
+<<<<<<< HEAD
 matplotlib
 seaborn
 requests
@@ -8,3 +9,8 @@ scikit-learn
 statsmodels
 shap
 openpyxl
+=======
+pathlib
+matplotlib
+requests
+>>>>>>> origin/main

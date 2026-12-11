@@ -1,4 +1,5 @@
 # st445_project
+<<<<<<< HEAD
 ## GB electricity prices and battery trading opportunities
 
 Group: 30 
@@ -63,3 +64,9 @@ Timestamps are stored as ISO-8601 text in UTC.
 
 ## Declaration
 Every member committed their own work under their own GitHub account. The commit history has not been squashed or rewritten.
+=======
+
+## Declaration
+
+* This project was supported by National Energy SO Open Data, Low Carbon Contracts Company Data.
+>>>>>>> origin/main
