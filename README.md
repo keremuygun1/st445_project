@@ -1,46 +1,46 @@
-# st445_project
-<<<<<<< HEAD
+# ST445_Project
 ## GB electricity prices and battery trading opportunities
 
-Group: 30 
-Candidate IDs: 90467, 84442, 88956 
+Group: 30
+Candidate IDs: 88652, 88956, 84442, 90467, 91972 
 
-This repository contains the data pipeline behind the consultancy report: data collection, storage in SQLite, preparation, exploration and modelling, and visualisation. The period is 1 January 2022 to 31 December 2025.
+This repository contains the data pipeline behind the consultancy report: data collection, storage in SQLite, preparation, exploration and modelling, and visualisation. The study period is 1 January 2022 to 31 December 2025.
 
 ## Requirements
-- Python [TODO: the version you tested in Colab, not your laptop's]
-- Install the dependencies: `pip install -r requirements.txt`
-- No API keys, passwords or credentials are needed. [TODO: confirm — `extract_energy.ipynb` calls `load_dotenv()`, so check what it expects and remove it if unused.]
+* Python [FILL IN: run `import sys; print(sys.version)` in Colab and put the version here]
+* Install the dependencies: `pip install -r requirements.txt`
+* No API keys, passwords or credentials are required to run the pipeline.
 
 ## How to reproduce the pipeline
-Run the notebooks in this order. Each one writes to the SQLite database at `data/processed/energy.db`, which later notebooks read from. The database is not committed, so running the notebooks rebuilds it from the raw files.
+Run the notebooks in the order below. Each writes to the SQLite database at `data/processed/energy.db`, which later notebooks read from. The database is not committed, so running the notebooks rebuilds it from the raw files.
 
-[TODO: confirm the full order with the group]
-   1. `data/notebooks/extract_energy.ipynb` — [TODO: what it reads and writes]
-   2. `data/notebooks/clean_elec_price.ipynb` — cleans the LCCC day-ahead prices
-   3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — downloads and cleans the weather data
-   4. `data/notebooks/ProjectCode_Visuals.ipynb` — **also builds the `gas_prices` table**, so it must run before `combine.ipynb`
-   5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
-   6. `data/notebooks/feature_columns.ipynb` — [TODO]
-   7. `data/notebooks/market_analysis.ipynb` — regression and random forest
-   8. `data/notebooks/battery.ipynb` — battery simulation
+1. `data/notebooks/extract_energy.ipynb` — reads the NESO demand and generation CSV files and writes the `demand` and `generation` tables
+2. `data/notebooks/clean_elec_price.ipynb` — cleans the LCCC day-ahead prices and writes the `prices` table
+3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — downloads the Open-Meteo weather data and writes the `weather` table
+4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and writes the `gas_prices` table, and produces the exploratory figures. This notebook must run before `combine.ipynb`
+5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
+6. `data/notebooks/feature_columns.ipynb` — [FILL IN: one line on what this notebook does]
+7. `data/notebooks/market_analysis.ipynb` — regression and random forest
+8. `data/notebooks/battery.ipynb` — battery simulation
 
-Note: `data/price_data/CleanedDailyWeeklyFuel.ipynb` is currently empty; the gas cleaning code lives in `ProjectCode_Visuals.ipynb`. [TODO: either move the code into the gas notebook, or keep this note.]
+Steps 1 to 4 each build one or two tables independently and may be run in any order, but all four must complete before step 5.
 
-Figures are saved to [TODO: folder]. Each figure caption in the report names the notebook section that produces it.
+Note: `data/price_data/CleanedDailyWeeklyFuel.ipynb` is an empty placeholder. The gas cleaning code is in `ProjectCode_Visuals.ipynb` (step 4).
 
 ## Data sources and licences
 Raw files are committed unmodified. All cleaning happens in the notebooks.
 
-| Source | Used for | Licence | Raw file | Retrieved |
-|---|---|---|---|---|
-| [NESO Historic Demand Data](https://neso.energy/data-portal/historic-demand-data) | Demand (ND, TSD), embedded wind and solar, interconnector flows, pumped storage | NESO Open Data Licence | `data/Energy_demand/demanddata_2022–2025.csv` | [TODO: date] |
-| [NESO Historic generation mix and carbon intensity](https://www.neso.energy/data-portal/historic-generation-mix) | Generation by fuel (MW), carbon intensity | NESO Open Data Licence | `data/Generation_data/NESO_generationmix_carbonintensity.csv` | [TODO: date] |
-| [LCCC IMRP actuals](https://dp.lowcarboncontracts.uk/dataset/imrp-actuals) | GB day-ahead hourly electricity price (£/MWh) | OGL v3.0 | `data/Energy_price/imrp_actuals.csv` | [TODO: date] |
-| [ONS System Average Price (SAP) of gas](https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas) | Daily gas price (p/kWh, converted to £/MWh) | OGL v3.0, source National Gas Transmission | `data/price_data/Daily_Weekly_Gas_Price_UK_261126.xlsx` | [TODO: date — file not yet committed] |
-| [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | Temperature, wind speed (100 m), humidity, rain, direct radiation | CC BY 4.0 | `data/weather_data/weather_raw_hourly_2022_2025.csv` | [TODO: date] |
+| Source | Used for | Licence | Raw file |
+|---|---|---|---|
+| [NESO Historic Demand Data](https://neso.energy/data-portal/historic-demand-data) | Demand (ND, TSD), embedded wind and solar, interconnector flows, pumped storage | NESO Open Data Licence | `data/Energy_demand/demanddata_2022.csv` to `demanddata_2025.csv` |
+| [NESO Historic generation mix and carbon intensity](https://www.neso.energy/data-portal/historic-generation-mix) | Generation by fuel (MW), carbon intensity | NESO Open Data Licence | `data/Generation_data/NESO_generationmix_carbonintensity.csv` |
+| [LCCC IMRP actuals](https://dp.lowcarboncontracts.uk/dataset/imrp-actuals) | GB day-ahead hourly electricity price (£/MWh) | OGL v3.0 | `data/Energy_price/imrp_actuals.csv` |
+| [ONS System Average Price (SAP) of gas](https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas) | Daily gas price (p/kWh, converted to £/MWh) | OGL v3.0, source National Gas Transmission | `data/price_data/Daily_Weekly_Gas_Price_UK_261126.xlsx` |
+| [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | Temperature, wind speed (100 m), humidity, rain, direct radiation | CC BY 4.0 | `data/weather_data/weather_raw_hourly_2022_2025.csv` |
 
-**Attribution.** The NESO datasets are used under the [NESO Open Data Licence](https://www.neso.energy/data-portal/NESO-open-licence), whose terms are based on version 3.0 of the Open Government Licence with specific amendments for NESO. As that licence requires: *Supported by National Energy SO Open Data*. Weather data © Open-Meteo, licensed CC BY 4.0.
+All sources were retrieved in November and December 2026. The weather data is downloaded by code from the Open-Meteo API; the other four sources were downloaded from the pages linked above and committed unmodified.
+
+**Attribution.** The NESO datasets are used under the [NESO Open Data Licence](https://www.neso.energy/data-portal/NESO-open-licence), whose terms are based on version 3.0 of the Open Government Licence with specific amendments for NESO. As that licence requires: *Supported by National Energy SO Open Data*. Electricity price data is published by the Low Carbon Contracts Company under OGL v3.0. Weather data © Open-Meteo, licensed CC BY 4.0.
 
 ## Database
 `data/processed/energy.db` (rebuilt by the notebooks, not committed).
@@ -57,16 +57,10 @@ Raw files are committed unmodified. All cleaning happens in the notebooks.
 Timestamps are stored as ISO-8601 text in UTC.
 
 ## Known issues and data quality notes
-- [TODO] The weather data is drawn from a single location (52.4862, −1.8904, near Birmingham), so it is a national proxy rather than a weighted picture of where wind and solar capacity sits.
-- [TODO] The NESO generation mix has seasonal decomposition applied to correct missing or irregular points, so some values are estimated rather than measured.
-- [TODO] A small number of records show coal generation after the last coal plant closed on 30 September 2024 (4 rows, mean 111 MW).
-- [TODO] Add any other anomalies found during preparation.
+- The weather data is drawn from a single location (52.4862, −1.8904, near Birmingham), so it is a national proxy rather than a weighted picture of where wind and solar capacity is sited.
+- The NESO generation mix has seasonal decomposition applied to correct missing or irregular points, so some values are estimated rather than measured.
+- A small number of records show coal generation after the last coal-fired power station closed on 30 September 2024 (4 records, mean 111 MW).
+- Electricity prices are hourly and gas prices are daily, so both are held constant across the half-hours of the period they cover. The half-hourly table therefore contains repeated values for these two sources.
 
 ## Declaration
 Every member committed their own work under their own GitHub account. The commit history has not been squashed or rewritten.
-=======
-
-## Declaration
-
-* This project was supported by National Energy SO Open Data, Low Carbon Contracts Company Data.
->>>>>>> origin/main
