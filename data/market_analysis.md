@@ -1,134 +1,250 @@
 
-## Electricity Market Analysis
 
-### 1. Purpose
+# GB Electricity Market Analysis (2022–2025)
 
-This part of the project investigates the relationship between GB electricity price spreads and five market factors: gas prices, wind generation, solar generation, residual demand and temperature, from 2022 to 2025.
+## 1. Overview
 
-Building on the wider analysis of how energy market conditions influence electricity prices, this section looks at how strongly each factor is associated with daily price spreads using correlation analysis and multiple linear regression. It also examines the market conditions on days with unusually large price spreads.
+This analysis looks at how gas prices, residual demand, renewable generation and weather influence daily electricity price spreads in Great Britain between 2022 and 2025.
 
-### 2. Data
+The aim is to understand which market conditions are associated with larger electricity price spreads and how these relate to battery trading opportunities.
 
-- **Source:** The combined `analysis` table in `data/processed/energy.db`, loaded using the project's `load_table()` function.
-- **Coverage:** 70,128 half-hourly observations covering 2022–2025, aggregated into 1,461 days.
-- **Variables:** Electricity prices, gas prices, wind generation, solar generation, residual demand and temperature.
-- **Data preparation:** Market variables were converted into daily averages. The daily electricity price spread was calculated as the difference between the highest and lowest electricity price each day.
+The analysis covers three main areas:
 
-Electricity price spreads are measured in £/MWh.
+1. Understanding the drivers of daily electricity price spreads.
+2. Using regression models to explain and predict spreads.
+3. Investigating how spreads relate to simulated battery trading revenue.
 
-Notebook: `data/notebooks/market_analysis.ipynb`
+## 2. Data and Preparation
 
----
+The dataset contains 70,128 half-hourly observations from 2022 to 2025, with 45 columns covering electricity prices, demand, generation, gas prices and weather.
 
-### 3. Correlation Analysis
+The half-hourly data was grouped into 1,461 daily observations using London time.
 
-Pearson correlation was used to measure the strength and direction of the relationship between each market variable and daily electricity price spreads.
+### Daily Price Spread
 
-#### Results
+The daily price spread measures the difference between the highest and lowest electricity prices each day.
 
-| Market variable | Correlation |
+**Daily spread = Maximum price − Minimum price**
+
+This is important for battery trading because batteries can charge when electricity is cheap and discharge when prices are higher.
+
+### Explanatory Variables
+
+We created daily variables to investigate what influences these price spreads.
+
+| Variable | Description |
+|---|---|
+| Gas price | Daily gas price (£/MWh) |
+| Maximum residual demand | Highest residual demand during the day (MW) |
+| Residual demand range | Maximum minus minimum residual demand (MW) |
+| Solar generation | Average daily solar generation (MW) |
+| Minimum wind | Lowest wind generation during the day (MW) |
+| Temperature | Average daily temperature (°C) |
+
+Rather than only using average residual demand, we included the maximum and daily range to capture changes in demand throughout the day.
+
+## 3. Correlation Analysis
+
+We first calculated correlations between the market variables and daily electricity price spreads.
+
+| Variable | Correlation with spread |
 |---|---:|
-| Gas prices | **+0.547** |
-| Residual demand | +0.170 |
-| Solar generation | −0.147 |
-| Temperature | −0.084 |
-| Wind generation | −0.050 |
+| Gas price | 0.547 |
+| Maximum residual demand | 0.212 |
+| Residual demand range | 0.194 |
+| Average residual demand | 0.170 |
+| Solar generation | -0.147 |
+| Minimum wind | -0.043 |
 
-Gas prices had the strongest positive correlation with daily electricity price spreads, while the other variables showed relatively weak relationships.
+Gas prices had the strongest positive correlation with daily spreads.
 
-This suggests that higher gas prices tend to be associated with larger daily price spreads. However, correlation does not mean that one variable directly causes changes in another.
+Maximum residual demand and residual demand range were also positively correlated with spreads. This suggests that changes in demand throughout the day may be more useful than simply looking at average demand.
 
----
+Wind and solar had weaker negative correlations.
 
-### 4. Multiple Linear Regression
+These are simple relationships and do not account for the influence of other variables.
 
-#### Method
+## 4. Regression Analysis
 
-An Ordinary Least Squares (OLS) regression was used to examine how the market variables relate to daily electricity price spreads when considered together.
+We used Ordinary Least Squares (OLS) regression to investigate which factors explain daily electricity price spreads.
 
-The model included gas prices, wind generation, solar generation, residual demand and temperature. It also accounted for differences between years using year fixed effects.
+The original spread distribution was heavily right-skewed because a few days had exceptionally large spreads.
 
-#### Results
+To reduce the influence of these extreme values, we used:
 
-The regression explained approximately **31.8% of the variation** in daily electricity price spreads (R² = 0.318).
+**log_spread = log(1 + daily spread)**
 
-| Variable | Coefficient | P-value |
+We then developed two regression models.
+
+### Model 1 — Gas Prices and Residual Demand
+
+The first model included:
+
+- Gas prices
+- Maximum residual demand
+- Residual demand range
+
+**Results:**
+
+| Metric | Result |
+|---|---:|
+| R² | 0.522 |
+| Adjusted R² | 0.521 |
+
+Model 1 explained approximately 52.2% of the variation in log-transformed daily electricity price spreads.
+
+Gas prices and residual demand range had statistically significant positive relationships with spreads.
+
+Maximum residual demand had a significant negative coefficient after controlling for the other variables. This may reflect overlap between the residual demand variables and should be interpreted carefully.
+
+### Model 2 — Adding Renewables and Weather
+
+Model 2 added:
+
+- Solar generation
+- Minimum wind generation
+- Temperature
+
+**Results:**
+
+| Metric | Model 1 | Model 2 |
 |---|---:|---:|
-| Gas prices | +14.447 | <0.001 |
-| Wind generation | +0.0007 | 0.548 |
-| Solar generation | −0.0050 | 0.069 |
-| Residual demand | +0.0012 | 0.275 |
+| R² | 0.522 | 0.533 |
+| Adjusted R² | 0.521 | 0.531 |
 
-Gas prices remained positively associated with electricity price spreads even after accounting for the other market variables. The relationship was also statistically significant.
+Adding renewable generation and temperature only slightly improved the model.
 
-Wind generation, solar generation and residual demand were not statistically significant at the 5% level.
+Gas prices, residual demand range and temperature were statistically significant in Model 2.
 
-#### Effect of Extreme Price Days
+Solar and minimum wind generation were not statistically significant after accounting for the other variables.
 
-To see how much unusually large price spreads influenced the results, the regression was repeated after excluding the highest 1% of daily spreads.
+This does not mean renewables have no influence on electricity prices. Some effects may already be captured by residual demand, while daily averages may hide important changes throughout the day.
 
-| Metric | Original model | Excluding top 1% |
+Both models used HAC robust standard errors to account for possible autocorrelation and heteroskedasticity.
+
+## 5. Testing the Regression Models
+
+We then tested whether the regression models could predict daily electricity price spreads using data they had not been trained on.
+
+The data was split into:
+
+- **Training:** 2022–2024 (1,096 days)
+- **Testing:** 2025 (365 days)
+
+Both models were trained using 2022–2024 and evaluated against actual 2025 daily spreads.
+
+### Results
+
+| Metric | Model 1 | Model 2 |
 |---|---:|---:|
-| R² | 0.318 | **0.601** |
-| Gas-price coefficient | 14.447 | 13.024 |
-| Gas-price p-value | <0.001 | <0.001 |
+| Training R² | 0.565 | 0.576 |
+| 2025 MAE (£/MWh) | 22.03 | 22.12 |
+| 2025 RMSE (£/MWh) | 54.85 | 54.94 |
 
-After excluding extreme days, the model explained **60.1% of the variation** in daily price spreads, compared with 31.8% in the original model.
+MAE measures the average prediction error, while RMSE gives greater weight to larger errors.
 
-The gas-price coefficient fell slightly from 14.447 to 13.024 but remained positive and statistically significant.
+Model 2 explained slightly more variation in the training data, but Model 1 performed marginally better on the 2025 test data.
 
-This suggests that the relationship between gas prices and electricity price spreads is not driven entirely by extreme price events. It also shows that the model explains price spreads better on more typical days.
+This suggests that adding more variables does not necessarily improve predictive performance.
 
----
+The models used actual daily market conditions as inputs, so this is a retrospective prediction exercise rather than a genuine day-ahead forecast.
 
-### 5. Extreme-Day Analysis
+## 6. Extreme Price Spread Days
 
-#### Method
+We also investigated the days with the largest daily electricity price spreads.
 
-The top **1% of days with the largest electricity price spreads** were classified as extreme days. This gave 15 extreme days between 2022 and 2025.
+Extreme days were defined as the top 1% of spreads across 2022–2025.
 
-The average market conditions on these days were compared with the remaining 1,446 ordinary days to investigate what factors might be associated with unusually large price movements.
+To account for seasonal differences, we compared extreme days occurring in December, January and February with ordinary days from those same months.
 
-#### Results
+There were eight extreme days in this winter comparison.
 
-| Variable | Extreme days | Ordinary days |
+### Results
+
+| Variable | Ordinary winter days | Extreme winter days |
 |---|---:|---:|
-| Number of days | 15 | 1,446 |
-| Average price spread (£/MWh) | 677.00 | 81.56 |
-| Average gas-price value | 9.35 | 4.06 |
-| Average wind generation (MW) | 2,845.54 | 7,449.49 |
-| Average solar generation (MW) | 975.31 | 1,697.88 |
-| Average residual demand (MW) | 29,102.44 | 18,771.41 |
+| Daily spread (£/MWh) | 86.41 | 821.60 |
+| Gas price (£/MWh) | 45.43 | 62.54 |
+| Minimum wind (MW) | 7,154 | 1,112 |
+| Maximum residual demand (MW) | 29,264 | 42,048 |
+| Temperature (°C) | 5.29 | 1.59 |
 
-The extreme days had average gas prices approximately **2.3 times higher** than ordinary days. Wind generation was **62% lower**, while solar generation was around **43% lower**.
+Extreme winter days had:
 
-Residual demand was also approximately **55% higher** on extreme days.
+- Higher gas prices.
+- Much lower minimum wind generation.
+- Higher maximum residual demand.
+- Lower temperatures.
 
-These findings suggest that the largest electricity price spreads tend to occur when gas prices are high, renewable generation is low and residual demand is high.
+These results suggest that high demand, low wind generation and expensive gas are associated with unusually large electricity price spreads.
 
-However, this does not mean these factors directly caused the price movements. There were also only 15 extreme days, so the findings should be interpreted with some caution.
+However, the comparison only contains eight extreme winter days, so the findings are descriptive rather than evidence of causation.
 
----
+## 7. Battery Trading Opportunities
 
-### 6. Implications for Battery Trading
+To connect the market analysis to battery trading, we used the daily revenue results from the battery simulation.
 
-The results show that gas prices have the strongest relationship with daily electricity price spreads out of the variables considered.
+We compared two strategies:
 
-The extreme-day analysis also suggests that periods of high gas prices, low renewable generation and high residual demand may create larger electricity price movements.
+- **Main strategy:** The simulated battery strategy using more favourable charging and discharging periods.
+- **Fixed strategy:** A strategy following a fixed charging and discharging schedule.
 
-For battery operators, these conditions could create more valuable opportunities to charge when electricity is cheap and discharge when prices are higher.
+### Battery Revenue Results (2022–2025)
 
-However, a larger daily price spread does not necessarily mean higher battery revenue. The amount a battery can earn depends on when the price changes occur, alongside battery capacity, efficiency and charging and discharging constraints.
+| Metric | Revenue |
+|---|---:|
+| Main strategy | £179,394 |
+| Fixed strategy | £132,827 |
+| Additional revenue | £46,567 |
+| Average additional daily revenue | £31.87 |
 
-This analysis therefore complements the battery simulation by helping explain which market conditions are associated with potentially valuable trading opportunities.
+The main strategy generated approximately 35% more simulated revenue than the fixed-schedule strategy.
 
----
+This shows the potential value of choosing more favourable charging and discharging periods.
 
-### 7. Limitations
+However, these are simulated revenues, not necessarily net profits after operating costs.
 
-- **Correlation does not imply causation:** The analysis identifies relationships between market variables and price spreads, but does not prove that one directly causes the other.
-- **Daily averages:** Using daily averages may hide important changes in electricity prices, demand and generation throughout the day.
-- **Extreme days:** A small number of unusually large price spreads can have a significant effect on the regression results.
-- **Other market factors:** Electricity prices can also be affected by power plant outages, interconnector flows and other market conditions not included in the model.
-- **Battery revenue:** Daily price spreads indicate potential trading opportunities, but do not directly measure the revenue a battery could earn.
+### Price Spreads and Battery Revenue
+
+We calculated correlations between daily market conditions and simulated battery revenue.
+
+| Variable | Correlation with battery revenue |
+|---|---:|
+| Daily price spread | 0.985 |
+| Gas price | 0.488 |
+| Residual demand range | 0.199 |
+| Maximum residual demand | 0.179 |
+| Solar generation | -0.123 |
+| Minimum wind | -0.005 |
+
+Daily electricity price spreads had a very strong positive correlation with simulated battery revenue.
+
+This is expected because batteries benefit from differences between charging and discharging prices. The relationship is partly mechanical because the same electricity prices are used to calculate both spreads and simulated revenue.
+
+Gas prices and residual demand range also had positive correlations with battery revenue.
+
+This links the regression findings to battery trading: market conditions associated with larger electricity price spreads are also associated with higher simulated battery revenue.
+
+## 8. Conclusion
+
+The analysis found that gas prices and intraday residual demand variation are important indicators of daily electricity price spreads in Great Britain.
+
+The two regression models explained approximately 52–53% of the variation in log-transformed daily spreads. Adding renewables and weather slightly improved the historical fit, but did not improve prediction accuracy on the 2025 test data.
+
+Extreme winter price-spread days were associated with higher gas prices, lower wind generation and higher residual demand.
+
+Finally, larger daily electricity price spreads were strongly associated with higher simulated battery trading revenue. The main battery strategy generated approximately £46,567 more revenue than the fixed-schedule strategy across 2022–2025.
+
+Overall, the results suggest that understanding gas prices and changes in residual demand can help identify market conditions associated with larger electricity price spreads and potentially more valuable battery trading opportunities.
+
+## 9. Limitations
+
+There are several limitations to consider:
+
+- Correlation and regression identify statistical relationships, not causation.
+- Daily averages may hide important half-hourly changes in renewable generation and demand.
+- The regression models use observed daily market conditions rather than information necessarily available before trading.
+- Extreme winter days represent a small sample.
+- The battery results are simulated and may not include all real-world costs and operational constraints.
+- The strong relationship between spreads and revenue is partly expected because both are calculated using the same electricity prices.
 
