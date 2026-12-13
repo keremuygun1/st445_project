@@ -20,8 +20,9 @@ Run the notebooks in the order below. Each writes to the SQLite database at `dat
 4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and writes the `gas_prices` table, and produces the exploratory figures. This notebook must run before `combine.ipynb`
 5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
 6. `data/notebooks/feature_columns.ipynb` — reads `analysis` and `prices`, writes `features_hourly`, fits regression and random forest 
-7. `data/notebooks/market_analysis.ipynb` — regression and random forest
+7. `data/notebooks/market_analysis v2.ipynb` — daily price spread, regression, correlation analysis and extreme-day comparison
 8. `data/notebooks/battery.ipynb` — battery simulation
+9. ``data/notebooks/battery_rf_backtest.ipynb` — uses the 2025 random forest price predictions to simulate battery trading and compares strategies against perfect foresight
 
 Steps 1 to 4 each build one or two tables independently and may be run in any order, but all four must complete before step 5.
 
@@ -51,7 +52,7 @@ All sources were retrieved in November and December 2026. The weather data is do
 | `generation` | 70,128 | NESO generation mix by fuel (MW), half-hourly UTC |
 | `prices` | 35,064 | LCCC day-ahead price, hourly UTC |
 | `gas_prices` | 70,128 | Daily gas SAP expanded to half-hourly |
-| `weather` | 70,128 | Open-Meteo weather, hourly values interpolated to half-hourly |
+| `weather` | 70,128 | Open-Meteo weather on a half-hourly grid; radiation and rain re-aligned to the hald hours they cover.
 | `analysis` | 70,128 | All sources joined on `datetime` |
 | `features_hourly` | 35,064 | Hourly modelling features built from `analysis` and `prices` |
 
@@ -62,6 +63,7 @@ Timestamps are stored as ISO-8601 text in UTC.
 - The NESO generation mix has seasonal decomposition applied to correct missing or irregular points, so some values are estimated rather than measured.
 - A small number of records show coal generation after the last coal-fired power station closed on 30 September 2024 (4 records, mean 111 MW).
 - Electricity prices are hourly and gas prices are daily, so both are held constant across the half-hours of the period they cover. The half-hourly table therefore contains repeated values for these two sources.
+- The gas day runs 05:00–05:00, but each half-hour is assigned the gas price of its UK settlement day. This is a documented simplification.
 
 ## Declaration
 Every member committed their own work under their own GitHub account. The commit history has not been squashed or rewritten.
