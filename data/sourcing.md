@@ -196,3 +196,43 @@ The data contains the following variables:
   market outcomes and were retained. (Energy crisis and more)
 * Hourly prices are mapped to half-hourly demand at join time: both half-hours in an hour
   receive that hour's price (no interpolation).
+
+### Avoiding double-counting of embedded generation
+
+The demand data (NESO Historic Demand) and the generation data (NESO Historic
+Generation Mix) both contain estimates of embedded (distribution-connected) wind
+and solar output. Before building residual demand, we compared them over all
+70,128 half-hours (2022–2025) to establish whether they measure the same quantity.
+
+| Comparison | Mean (demand file) | Mean (generation file) | Correlation | Mean absolute difference |
+|---|---|---|---|---|
+| `EMBEDDED_WIND_GENERATION` vs `WIND_EMB` | 1,888 MW | 1,856 MW | 0.994 | 78 MW |
+| `EMBEDDED_SOLAR_GENERATION` vs `SOLAR` | 1,690 MW | 1,698 MW | 0.99999 | 8 MW |
+
+**Interpretation:**
+* Both pairs are near-identical estimates of the same embedded output
+  (correlation ≥ 0.99, means within 2%).
+* Generation's `WIND` therefore contains only **transmission-connected** wind,
+  and generation's `SOLAR` is effectively all GB solar, since nearly all GB solar
+  is embedded.
+* To keep one consistent source, we use the **demand file's** embedded estimates
+  throughout, and drop `WIND_EMB` and `SOLAR` from the generation data.
+
+**Derivation of residual demand:**
+
+* Total consumption: `TOTAL_DEMAND = ND + EMBEDDED_WIND_GENERATION + EMBEDDED_SOLAR_GENERATION`
+* All wind = `GEN_WIND` (transmission) + `EMBEDDED_WIND_GENERATION`
+* All solar = `EMBEDDED_SOLAR_GENERATION`
+* Residual demand = total consumption − all wind − all solar
+
+The embedded terms cancel, giving:
+
+> **`RESIDUAL_DEMAND = ND − GEN_WIND`**
+
+i.e. the demand the transmission system had to meet from non-wind sources (gas,
+nuclear, biomass, imports, storage). This is the main demand-side driver of
+wholesale prices used in the analysis.
+
+**Note:** an earlier draft defined residual demand as ND minus embedded wind and
+solar. That double-counted embedded generation, because ND already excludes it,
+and was replaced by the definition above.

@@ -82,6 +82,12 @@ data/external/*
 
 # Common data file formats
 *.csv
+# Raw source data: committed so the pipeline is reproducible
+!data/Energy_demand/*.csv
+!data/Energy_price/*.csv
+!data/Generation_data/*.csv
+!data/price_data/*.xlsx
+!data/weather_data/*.csv
 *.tsv
 *.xlsx
 *.xls
