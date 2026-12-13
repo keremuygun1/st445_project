@@ -7,7 +7,7 @@ Candidate IDs: 88652, 88956, 84442, 90467, 91972
 This repository contains the data pipeline behind the consultancy report: data collection, storage in SQLite, preparation, exploration and modelling, and visualisation. The study period is 1 January 2022 to 31 December 2025.
 
 ## Requirements
-* Python [FILL IN: run `import sys; print(sys.version)` in Colab and put the version here]
+* Python 3.13 (Tested in Google Colab, 3.13.18)
 * Install the dependencies: `pip install -r requirements.txt`
 * No API keys, passwords or credentials are required to run the pipeline.
 
@@ -19,7 +19,7 @@ Run the notebooks in the order below. Each writes to the SQLite database at `dat
 3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — downloads the Open-Meteo weather data and writes the `weather` table
 4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and writes the `gas_prices` table, and produces the exploratory figures. This notebook must run before `combine.ipynb`
 5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
-6. `data/notebooks/feature_columns.ipynb` — [FILL IN: one line on what this notebook does]
+6. `data/notebooks/feature_columns.ipynb` — reads `analysis` and `prices`, writes `features_hourly`, fits regression and random forest 
 7. `data/notebooks/market_analysis.ipynb` — regression and random forest
 8. `data/notebooks/battery.ipynb` — battery simulation
 
@@ -53,6 +53,7 @@ All sources were retrieved in November and December 2026. The weather data is do
 | `gas_prices` | 70,128 | Daily gas SAP expanded to half-hourly |
 | `weather` | 70,128 | Open-Meteo weather, hourly values interpolated to half-hourly |
 | `analysis` | 70,128 | All sources joined on `datetime` |
+| `features_hourly` | 35,064 | Hourly modelling features built from `analysis` and `prices` |
 
 Timestamps are stored as ISO-8601 text in UTC.
 
