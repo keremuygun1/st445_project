@@ -6,7 +6,7 @@ This part of the project measures the **day-ahead arbitrage opportunity** for a 
 
 It answers the second half of the research question, *how energy market conditions influence electricity prices and battery trading opportunities in Great Britain*, by turning hourly prices into revenue. It also provides a **backtesting framework**: any trading strategy, including one driven by the group's price model, can be evaluated against the same benchmark.
 
-Notebook: `data/notebooks/battery_simulation.ipynb`
+Notebook: `data/notebooks/battery.ipynb`
 
 ---
 
@@ -145,7 +145,30 @@ Because the operator cannot know a day's prices, the schedule **trades every day
 
 ---
 
-### 6. Limitations
+### 6. Strategy 3: seasonal (monthly) daily schedule
+
+
+#### Method
+
+Monthly best charging times are a better estimation than a fixed schedule due to its flexibility, and it is still interpretable because there is a trend. Monthly best charging/discharging hours were found and calculated the yearly revenue.
+
+* Each month had their best charging and discharging rates found by finding the most/least expensive mean monthly electricity price
+
+* Merge the charge and discharge monthly time dataframe with the price dataframe to find the electricity price in these hours, for every day.
+
+* Find the cost, income and revenue.
+
+* Check the days where the number of days have negative profit : **5**.
+
+#### The seasonal schedule results are stable
+
+| Year | Perfect foresight | Seasonal schedule | Capture rate |
+|---|---|---|---|
+| 2023 | £35,334 | £30,152 | **85.3%** |
+| 2024 | £30,657 | £25,842 | **84.3%** |
+| 2025 | £35,109 | £29,317 | **83.5%** |
+
+### 7. Limitations
 
 * **Day-ahead arbitrage only.** GB batteries also earn from balancing services, frequency response and the capacity market, which are not modelled.
 * **Hourly price resolution.** Both half-hours in an hour share one price, so within-hour opportunities are not captured.
