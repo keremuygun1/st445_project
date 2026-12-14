@@ -14,19 +14,18 @@ This repository contains the data pipeline behind the consultancy report: data c
 ## How to reproduce the pipeline
 Run the notebooks in the order below. Each writes to the SQLite database at `data/processed/energy.db`, which later notebooks read from. The database is not committed, so running the notebooks rebuilds it from the raw files. The notebooks must all be run from data/notebooks.
 
-1. `data/notebooks/extract_energy.ipynb` — reads the NESO demand and generation CSV files and writes the `demand` table
+1. `data/notebooks/extract_energy.ipynb` — reads the NESO demand CSV file and writes the `demand` table
 2. `data/notebooks/clean_elec_price.ipynb` — cleans the LCCC day-ahead prices and writes the `prices` table
-3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — downloads the Open-Meteo weather data and writes the `weather` table
-4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and writes the `generation` and `gas_prices` tables, and produces the exploratory figures. This notebook must run before `combine.ipynb`
+3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — eads the committed raw Open-Meteo file, or downloads it if missing and writes the `weather` table
+4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and reads the NESO generation file ,writes the `generation` and `gas_prices` tables, and produces the exploratory figures. This notebook must run before `combine.ipynb`
 5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
 6. `data/notebooks/feature_columns.ipynb` — reads `analysis` and `prices`, writes `features_hourly`, fits regression and random forest 
 7. `data/notebooks/battery.ipynb` — battery simulation 
 8. `data/notebooks/market_analysis v2.ipynb` — daily price spread, regression, correlation analysis and extreme-day comparison
 9. `data/notebooks/battery_rf_backtest.ipynb` — uses the 2025 random forest price predictions to simulate battery trading and compares strategies against perfect foresight
+10. `data/notebooks/combined_graphs.ipynb` — reads `analysis` and produces the combined exploratory charts of price against weather, gas, wind/solar and storage, saved to `data/figures`. It only needs the `analysis` table, so it can run any time after step 5
 
 Steps 1 to 4 each build one or two tables independently and may be run in any order, but all four must complete before step 5.
-
-Note: `data/price_data/CleanedDailyWeeklyFuel.ipynb` is an empty placeholder. The gas cleaning code is in `ProjectCode_Visuals.ipynb` (step 4).
 
 ## Data sources and licences
 Raw files are committed unmodified. All cleaning happens in the notebooks.
