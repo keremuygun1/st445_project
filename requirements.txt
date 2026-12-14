@@ -1,5 +1,10 @@
 pandas
 numpy
-pathlib
 matplotlib
+seaborn
 requests
+python-dotenv
+scikit-learn
+statsmodels
+shap
+openpyxl
