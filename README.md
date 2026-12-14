@@ -12,12 +12,12 @@ This repository contains the data pipeline behind the consultancy report: data c
 * No API keys, passwords or credentials are required to run the pipeline.
 
 ## How to reproduce the pipeline
-Run the notebooks in the order below. Each writes to the SQLite database at `data/processed/energy.db`, which later notebooks read from. The database is not committed, so running the notebooks rebuilds it from the raw files. The notebooks must all be run from data/notebooks.
+Run the notebooks in the order below. Each writes to the SQLite database at `data/processed/energy.db`, which later notebooks read from. The database is not committed, so running the notebooks rebuilds it from the raw files. The notebooks must all be run from `data/notebooks`.
 
 1. `data/notebooks/extract_energy.ipynb` — reads the NESO demand CSV file and writes the `demand` table
 2. `data/notebooks/clean_elec_price.ipynb` — cleans the LCCC day-ahead prices and writes the `prices` table
-3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — eads the committed raw Open-Meteo file, or downloads it if missing and writes the `weather` table
-4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and reads the NESO generation file ,writes the `generation` and `gas_prices` tables, and produces the exploratory figures. This notebook must run before `combine.ipynb`
+3. `data/notebooks/Weather_Analysis_2022_2025_backup.ipynb` — reads the committed raw Open-Meteo file, or downloads it if missing and writes the `weather` table
+4. `data/notebooks/ProjectCode_Visuals.ipynb` — cleans the daily gas prices and reads the NESO generation file, writes the `generation` and `gas_prices` tables, and produces the exploratory figures. This notebook must run before `combine.ipynb`
 5. `data/notebooks/combine.ipynb` — joins every source into the `analysis` table
 6. `data/notebooks/feature_columns.ipynb` — reads `analysis` and `prices`, writes `features_hourly`, fits regression and random forest 
 7. `data/notebooks/battery.ipynb` — battery simulation 
